@@ -208,10 +208,22 @@ def registrar_resultado(partidos):
     num_partido = pedir_entero("Elige el número del partido pendiente: ", 1, len(partidos))
     partido = partidos[num_partido - 1]
 
-    # Impide repetir o modificar un partido ya finalizado
-    if partido["estado"] == "finalizado":
-        print("Este partido ya está finalizado y no se puede repetir su resultado.")
-        return
+
+    # Verifica que se seleccione un partido pendiente
+    while True:
+        num_partido = pedir_entero(
+            "Elige el número del partido pendiente: ",
+            1,
+            len(partidos)
+        )
+
+        if num_partido in pendientes_indices:
+            break
+
+        print("Debes seleccionar un partido que esté pendiente.")
+
+    partido = partidos[num_partido - 1]
+
 
     # Repite la lectura hasta ingresar un marcador válido (3-0, 3-1, 3-2 o inversos)
     while True:
@@ -363,10 +375,22 @@ def mostrar_resumen(equipos, partidos):
         print("Líderes             : Aún no hay partidos finalizados.")
         return
 
-    # Busca todos los equipos empatados en el puntaje más alto
-    mayor_puntaje = tabla[0]["pts"]
-    lideres = [fila["nombre"] for fila in tabla if fila["pts"] == mayor_puntaje]
-    print(f"Líder(es)           : {', '.join(lideres)} ({mayor_puntaje} pts)")
+
+    # Identifica al líder teniendo en cuenta puntos y porcentaje
+    mejor = max(tabla, key=lambda fila: (fila["pts"], fila["porcentaje"]))
+
+    lideres = [
+        fila["nombre"]
+        for fila in tabla
+        if fila["pts"] == mejor["pts"]
+        and fila["porcentaje"] == mejor["porcentaje"]
+    ]
+
+    print(
+        f"Líder(es)           : {', '.join(lideres)} "
+        f"({mejor['pts']} pts)"
+    )
+
 
 
 # ==========================================
