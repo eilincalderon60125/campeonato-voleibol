@@ -348,6 +348,73 @@ def mostrar_tabla(equipos, partidos):
             f"{fila['pp']:<4} {fila['pts']:<5} {fila['porcentaje']:.1f}%"
         )
 
+# ==========================================
+# CONSULTAR INFORMACION INDIVIDUAL DE EQUIPO
+# ==========================================
+
+def consultar_equipo_individual(equipos, partidos):
+    print("\n--- INFORMACION INDIVIDUAL DEL EQUIPO ---")
+
+    # Verifica que existan equipos registrados
+    if not mostrar_equipos(equipos):
+        return
+
+    # Permite seleccionar el equipo que se desea consultar
+    numero = pedir_entero(
+        "Selecciona el número del equipo: ",
+        1,
+        len(equipos)
+    )
+
+    equipo = equipos[numero - 1]
+    nombre = equipo["nombre"]
+
+    # Obtiene las estadísticas generales del equipo
+    tabla = calcular_tabla(equipos, partidos)
+
+    for fila in tabla:
+        if fila["nombre"] == nombre:
+            datos = fila
+            break
+
+    # Muestra la información del equipo
+    print("\n========== DATOS DEL EQUIPO ==========")
+    print(f"Nombre: {nombre}")
+    print(f"Cuota de inscripción: ${equipo['cuota']:.2f}")
+    print(f"Partidos jugados: {datos['pj']}")
+    print(f"Partidos ganados: {datos['pg']}")
+    print(f"Partidos perdidos: {datos['pp']}")
+    print(f"Puntos acumulados: {datos['pts']}")
+    print(f"Porcentaje de victorias: {datos['porcentaje']:.1f}%")
+
+    # Busca los partidos en los que participa el equipo
+    print("\n--- HISTORIAL DE PARTIDOS ---")
+
+    encontrados = False
+
+    for i, partido in enumerate(partidos, start=1):
+        if partido["equipo1"] == nombre or partido["equipo2"] == nombre:
+
+            encontrados = True
+
+            if partido["estado"] == "pendiente":
+                print(
+                    f"Partido #{i}: {partido['equipo1']} vs "
+                    f"{partido['equipo2']} - Pendiente"
+                )
+            else:
+                print(
+                    f"Partido #{i}: {partido['equipo1']} "
+                    f"({partido['sets1']}) - "
+                    f"({partido['sets2']}) {partido['equipo2']} "
+                    f"- Finalizado"
+                )
+
+    if not encontrados:
+        print("Este equipo todavía no tiene partidos programados.")
+
+    print("======================================")
+
 
 # Muestra partidos pendientes, finalizados, líderes y total recaudado
 def mostrar_resumen(equipos, partidos):
@@ -411,9 +478,10 @@ def main():
         print("5. Modificar nombre de equipo")
         print("6. Ver tabla de posiciones")
         print("7. Ver resumen")
-        print("8. Salir")
+        print("8. Consultar información individual de un equipo")
+        print("9. salir")
 
-        opcion = pedir_entero("Selecciona una opción (1-8): ", 1, 8)
+        opcion = pedir_entero("Selecciona una opción (1-9): ", 1, 9)
 
         # Ejecuta la acción correspondiente a la opción elegida
         if opcion == 1:
@@ -435,7 +503,9 @@ def main():
         elif opcion == 7:
             mostrar_resumen(equipos, partidos)
         elif opcion == 8:
-            print("¡Hasta luego!")
+            consultar_equipo_individual(equipos, partidos)
+        elif opcion == 9:
+            print("Hasta luego")
             break
 
 
